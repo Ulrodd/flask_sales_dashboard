@@ -1,0 +1,37 @@
+# Environnements virtuels
+.venv/
+venv/
+env/
+
+# Fichiers temporaires Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Variables d’environnement
+.env
+
+# Fichiers/dossiers temporaires
+*.log
+*.tmp
+*.swp
+
+# Cache Flask
+instance/
+.cache/
+
+# Dossier de build ou distribution
+build/
+dist/
+*.egg-info/
+
+# Fichiers spécifiques à l’OS
+.DS_Store
+Thumbs.db
+
+# Dossiers statiques générés automatiquement (si applicable)
+staticfiles/
+
+# Sauvegardes éditeur
+*.bak

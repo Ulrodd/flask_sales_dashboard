@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <h1 class="h3 mb-0">Tableau de bord</h1>
+  <form class="d-flex" method="get">
+    <input type="date" class="form-control me-2" name="start" value="{{ start }}">
+    <input type="date" class="form-control me-2" name="end" value="{{ end }}">
+    <button type="submit" class="btn btn-primary">Mettre à jour</button>
+  </form>
+</div>
+
+{% if errors and errors|length %}
+  <div class="alert alert-warning">
+    {{ errors|join(" • ") }}
+  </div>
+{% endif %}
+
+<div class="row g-4">
+  <div class="col-12 col-lg-6">
+    <div class="card h-100">
+      <div class="card-body">
+        <h2 class="h5">Top 5 produits (CA)</h2>
+        <canvas id="barTopProducts"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-6">
+    <div class="card h-100">
+      <div class="card-body">
+        <h2 class="h5">Répartition par pays</h2>
+        <canvas id="pieByCountry"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12">
+    <div class="card">
+      <div class="card-body">
+        <h2 class="h5">Ventes journalières (CA)</h2>
+        <canvas id="lineDailySales"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Données injectées depuis Flask
+  const topProducts = {{ top_products | tojson }};
+  const byCountry  = {{ sales_by_country | tojson }};
+  const dailySales = {{ daily_sales | tojson }};
+
+  // Bar - Top produits
+  const ctxBar = document.getElementById('barTopProducts');
+  new Chart(ctxBar, {
+    type: 'bar',
+    data: {
+      labels: topProducts.labels || [],
+      datasets: [{
+        label: 'Chiffre d’affaires',
+        data: (topProducts.values || []).map(v => Number(v) || 0)
+      }]
+    },
+    options: {
+      responsive: true,
+      scales: {
+        y: { beginAtZero: true }
+      }
+    }
+  });
+
+  // Pie - Répartition par pays
+  const ctxPie = document.getElementById('pieByCountry');
+  new Chart(ctxPie, {
+    type: 'pie',
+    data: {
+      labels: byCountry.labels || [],
+      datasets: [{
+        label: 'CA par pays',
+        data: (byCountry.values || []).map(v => Number(v) || 0)
+      }]
+    },
+    options: { responsive: true }
+  });
+
+  // Line - Ventes journalières
+  const ctxLine = document.getElementById('lineDailySales');
+  new Chart(ctxLine, {
+    type: 'line',
+    data: {
+      labels: dailySales.labels || [],
+      datasets: [{
+        label: 'CA quotidien',
+        data: (dailySales.values || []).map(v => Number(v) || 0),
+        tension: 0.25
+      }]
+    },
+    options: { responsive: true }
+  });
+</script>
+{% endblock %}
